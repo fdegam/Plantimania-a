@@ -482,7 +482,7 @@ function setTheme(t, save = true) {
   document.querySelectorAll(".themes button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.theme === t)));
   if (save) try { localStorage.setItem("plantimania-tema", t); } catch {}
   colors = readColors(document.documentElement); paint();
-  heroScene($("heroBack"), $("heroFront"));
+  paintHero();
   landing?.refresh();
 }
 document.querySelectorAll(".themes button").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.theme)));
@@ -526,10 +526,21 @@ document.addEventListener("visibilitychange", () => {
 
 /* ---------- arranque ---------- */
 new ResizeObserver(resize).observe($("stage"));
-const paintHero = () => heroScene($("heroBack"), $("heroFront"));
+// El fondo de hojas es caro: se dibuja una vez por tamaño y tema, en un solo fotograma.
+let heroKey = "", heroFrame = 0;
+function paintHero(force = false) {
+  cancelAnimationFrame(heroFrame);
+  heroFrame = requestAnimationFrame(() => {
+    const r = document.querySelector(".hero").getBoundingClientRect();
+    const key = Math.round(r.width) + "x" + Math.round(r.height) + "|" + (document.documentElement.dataset.theme || "verde");
+    if (!force && key === heroKey) return;
+    heroKey = key;
+    heroScene($("heroBack"), $("heroFront"));
+  });
+}
 let heroTimer = 0;
 new ResizeObserver(() => { clearTimeout(heroTimer); heroTimer = setTimeout(paintHero, 200); }).observe(document.querySelector(".hero"));
-document.fonts?.ready.then(() => { colors = readColors(document.documentElement); paint(); });
+document.fonts?.ready.then(() => { colors = readColors(document.documentElement); paint(); paintHero(true); });
 $("tipo").value = state.species;
 $("semilla").value = state.seed;
 applySpecies();
