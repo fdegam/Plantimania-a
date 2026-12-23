@@ -504,7 +504,7 @@ function route() {
   document.documentElement.classList.toggle("in-app", to === "app");
   const show = (n, on) => { if (n !== "app") pageEl(n).hidden = !on; };
   if (to === "inicio") landing.start();
-  if (to === "app") setTimeout(resize, 30);
+  if (to === "app") setTimeout(resize, 1000); // tras el deslizamiento: el lienzo no se redibuja mientras se mueve
   if (to === "sobre") $("sobre").scrollTop = 0;
   if (!from || reduceMotion.matches) {
     for (const n of ["inicio", "sobre"]) show(n, n === to);
@@ -514,9 +514,13 @@ function route() {
   show(to, true);
   const dir = PAGES.indexOf(to) > PAGES.indexOf(from) ? 1 : -1;
   const opts = {duration: 1000, easing: "cubic-bezier(.65, 0, .25, 1)"};
+  // La portada deja de dibujar al empezar a deslizarse: sus miles de puntos por fotograma
+  // son lo que hacía que la transición tartamudeara.
+  if (from === "inicio") landing.stop();
+  document.documentElement.classList.add("sliding");
   const out = pageEl(from).animate([{transform: "translateY(0)"}, {transform: `translateY(${-100 * dir}%)`}], {...opts, fill: "forwards"});
   pageEl(to).animate([{transform: `translateY(${100 * dir}%)`}, {transform: "translateY(0)"}], opts);
-  out.onfinish = () => { if (current !== from) show(from, false); out.cancel(); if (from === "inicio" && current !== "inicio") landing.stop(); };
+  out.onfinish = () => { if (current !== from) show(from, false); out.cancel(); document.documentElement.classList.remove("sliding"); };
 }
 addEventListener("hashchange", route);
 document.addEventListener("visibilitychange", () => {

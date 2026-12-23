@@ -410,6 +410,12 @@ input[type=number] { width: 84px; font-family: var(--font-ui); font-size: 14px; 
   background: var(--ink);
 }
 
+/* Mientras una página se desliza, el cristal se quita: el desenfoque de fondo recalcula
+   cada fotograma y es lo que hacía tartamudear la transición. Vuelve al terminar. */
+.sliding .glass, .sliding .sheet, .sliding .meta, .sliding .card, .sliding .start, .sliding .tabs button, .sliding .suggest::backdrop, .sliding .drawer {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+
 /* ---------- exportar ---------- */
 .export-wrap { position: relative; }
 .popover {
